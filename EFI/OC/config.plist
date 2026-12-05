@@ -703,13 +703,31 @@
 			</dict>
 			<dict>
 				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>YogaSMC.kext</string>
+				<key>Comment</key>
+				<string>YogaSMC (DYTC performance mode)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/YogaSMC</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
 				<string>Any</string>
 				<key>BundlePath</key>
 				<string>AppleALC.kext</string>
 				<key>Comment</key>
 				<string>Audio ALC257</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/AppleALC</string>
 				<key>MaxKernel</key>
@@ -727,7 +745,7 @@
 				<key>Comment</key>
 				<string>SimpleHDA 1.0.1</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/SimpleHDA</string>
 				<key>MaxKernel</key>
@@ -1390,7 +1408,7 @@
 				Rg==
 				</data>
 				<key>boot-args</key>
-				<string>alcid=99 -vi2c-force-polling -allow3d -disablegfxfirmware -igfxdvmt -wex-panel-only revpatch=cpuname revcpu=1 revcpuname=i5-12500H -wex-s0-csb-resync -s0ixacnortc</string>
+				<string>alcid=99 -vi2c-force-polling -allow3d -disablegfxfirmware -igfxdvmt -wex-panel-only revpatch=cpuname revcpu=1 revcpuname=i5-12500H -wex-s0-csb-resync -s0ixacnortc -voodoosof -voodoosofcandidate</string>
 				<key>csr-active-config</key>
 				<data>
 				AwgAAA==
