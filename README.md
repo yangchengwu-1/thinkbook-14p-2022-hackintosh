@@ -308,6 +308,14 @@ macOS 下持续全核被 EC 限制在 25W（约 1.2GHz），短时 PL2 可到 45
 已尝试 MSR、cTDP、EC 寄存器、DYTC、DSDT 补丁、MCHBAR（kext/ACPI）等全部路径，确认 **EC 固件层无软件解**。
 详见 [docs/cpu-power-limit.md](docs/cpu-power-limit.md)。
 
+## 内置麦克风（已解决）
+
+Intel DMIC（`8086:51C8`）通过 [VoodooHDA-SOF](https://github.com/new-green/VoodooHDA-SOF) 驱动：
+SOF 固件在 DSP 上启动，DMIC 作为 CoreAudio 输入设备出现，录音/噪声抑制/睡眠唤醒后均正常。
+详见 [docs/mic-dmic.md](docs/mic-dmic.md)。
+
+> 安装到 `/Library/Extensions`（不能 OC 注入），需禁用 SimpleHDA/AppleALC，boot-args 加 `-voodoosof -voodoosofcandidate`。
+
 ## 7. 其他踩坑记录
 
 ### 7.1 亮度
