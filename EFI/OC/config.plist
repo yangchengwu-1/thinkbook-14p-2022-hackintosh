@@ -766,7 +766,7 @@
 				<key>BundlePath</key>
 				<string>AirportRTW.kext</string>
 				<key>Comment</key>
-				<string>AirportRTW 2.3.0 Tahoe native</string>
+				<string>AirportRTW 2.3.3 Tahoe native</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -874,7 +874,7 @@
 				<key>BundlePath</key>
 				<string>NVMeFix.kext</string>
 				<key>Comment</key>
-				<string>NVMe fix</string>
+				<string>NVMeFix 1.1.3</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1180,7 +1180,7 @@
 				<key>BundlePath</key>
 				<string>S0ixStandby.kext</string>
 				<key>Comment</key>
-				<string>S0ixStandby 0.5.4</string>
+				<string>S0ixStandby 0.10.23</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1236,7 +1236,7 @@
 				<key>Comment</key>
 				<string>VoltageShift (MSR PL control)</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/VoltageShift</string>
 				<key>MaxKernel</key>
@@ -1257,6 +1257,22 @@
 				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/ThinkBookPL</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>BundlePath</key>
+				<string>XEPM.kext</string>
+				<key>Comment</key>
+				<string>XEPM 1.0.2: Alder Lake hybrid HWP unit rescale</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/XEPM</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>

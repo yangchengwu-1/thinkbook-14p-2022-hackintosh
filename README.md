@@ -1,6 +1,6 @@
 # ThinkBook 14+ 2022（i5-12500H）黑苹果记录 — macOS 26 Tahoe + WhateverXe
 
-> 更新 / Updated：2026-12-22 — CPU 功耗墙与睿频上限已解决（见 docs/cpu-power-limit.md）
+> 更新 / Updated：2026-12-29 — 单核 4.5 GHz / 全核 4.2 GHz 已恢复，空闲降频保留（XEPM 修正 Alder Lake HWP 单位；见 docs/cpu-power-limit.md）
 
 > 记录日期：2026-11-13
 > 结果：**可用**（内屏 2880×1800@90Hz + Metal 2 + 亮度 + 声音 + Wi-Fi + 合盖锁屏/关机）
@@ -38,7 +38,7 @@
 | 显示器睡眠/唤醒 | ✅ | WEX issue #22 修复 6（`wrapDisplay13FBIRQ` 唤醒分支） |
 | 电池合盖 60 秒自动关机 | ✅ | 同上 |
 | 摄像头（RGB/IR UVC） | ✅ | 修复 USBMap（`model`=SMBIOS + Tahoe 新键），见 §7.6 |
-| CPU 功耗墙 / 睿频 | ✅ | ThinkBookPL 2.0.4 + SSDT-ECRW/PERF + CPUFriend，见功耗墙章节 |
+| CPU 功耗墙 / 睿频 | ✅ | ThinkBookPL 2.0.4（PL 55 W）+ XEPM 1.0.2（HWP 单位修正）；CPUFriend 与 EC SSDT 已禁用，见功耗墙章节 |
 | Siri | ⏳ | 需登录 Apple ID（见 [docs/siri.md](docs/siri.md)） |
 | 蓝牙 | ❌ | Realtek 无驱动 |
 | S3 睡眠 | ❌ | WEX 驱动缺陷（见 §6） |
@@ -57,6 +57,7 @@
 | SimpleHDA | **1.0.1** |
 | BrightnessKeys | 1.0.3 |
 | Lilu | 1.7.2 |
+| XEPM | **1.0.2**（Alder Lake HWP 单位修正 / HWP unit rescale） |
 | AMFIPass | 1.4.1 **Mod**（不能换成上游版） |
 | RestrictEvents | 1.1.3 |
 | SSDT-PNLF | 自建 90 字节（`APP0002` / `_CID="backlight"` / `_UID=0x13`） |
@@ -299,16 +300,25 @@ WEX 下显示器睡眠会挂死。合盖本身关屏没问题，是这条命令�
 
 ---
 
-## CPU 功耗墙与睿频上限（已解决 / Solved，2026-12-22）
+## CPU 功耗墙与睿频上限（已解决 / Solved，2026-12-29）
 
-macOS 下持续功耗曾被 EC 限制在 25 W、单核被锁 3.5 GHz。最终方案（2026-12-22）：
+macOS 下持续功耗曾被 EC 限制在 25 W，单核被锁 3.5 GHz。2026-12-29 更新后的最终方案：
 
-1. **ThinkBookPL kext** → 写 `MCHBAR+0x59A0` 与 MSR 0x610，PL1/PL2 = 55 W
-2. **开机触发 EC 性能命令** `ECCC(0x60,0xA0)`（SSDT-PERF + LaunchDaemon）
-3. **CPUFriend 数据**（`hwp=off`）→ XCPM 改用 P-State，解锁单核 4.5 GHz
+1. **ThinkBookPL 2.0.4** → 写 `MCHBAR+0x59A0` 与 MSR 0x610，PL1/PL2 = 55 W
+2. **XEPM 1.0.2** → 修正 Alder Lake HWP 单位（P 核最高 58 单位 ≈ 4.5 GHz，E 核钳到 33 单位），保持 XCPM EPP=128 → 空闲降频保留
+3. **CPUFriend / CPUFriendDataProvider 已禁用**（2026-12-28；`hwp=off` 方案空闲大核常驻 3.8 GHz）
+4. **SSDT-PL45b / ECRW / PERF 已禁用**（2026-12-24；睡眠唤醒挂死原因；`local.ecperf` 因此失败）
 
-结果 / Results：持续 **~50 W**、全核 **~2.76 GHz**、单核 **4.5 GHz**（16 线程 60 s 测试）。
-文件 / Files：`tools/power-limit/`；文档 / Docs：[docs/cpu-power-limit.md](docs/cpu-power-limit.md)。
+结果 / Results（2026-12-29 实测 / measured）：
+- 单核最高 **4.5 GHz**，全核最高 **4.2 GHz**（MSR `0x1AD`：1–2 核 45x、4 核 42x）
+- 空闲 **1.2–1.6 GHz / 14–16 W**（暂停后台负载 / background paused）；PL 55/55 W
+- 注：Intel Power Gadget 的 REQ 会显示到 5800，因为旧版 IPG 按 100 MHz/单位读 HWP（XEPM 修正后请求为 58 单位）；这是工具误差，实际频率看 CORE MAX / `powermetrics`。
+  *IPG shows REQ up to 5800 because it reads HWP as 100 MHz/unit; after XEPM the request is 58 units. This is a tool artifact; trust CORE MAX / `powermetrics`.*
+
+根因更正 / Corrected root cause：3.5 GHz 上限不是 EPP/perf-bias，而是 XCPM 按 100 MHz/单位写 HWP，而 Alder Lake P 核 HWP 单位约 78 MHz（45×78≈3.5 GHz）。XEPM 把 max/desired 换算到真实 58 单位。详见 [docs/cpu-power-limit.md](docs/cpu-power-limit.md)。
+*The 3.5 GHz cap was not EPP/perf-bias: XCPM writes HWP in 100 MHz units while Alder Lake P-core HWP units are ~78 MHz (45×78≈3.5 GHz). XEPM rescales max/desired to the real 58 units.*
+
+文件 / Files：`tools/power-limit/`（ThinkBookPL）、`tools/xepm/`（XEPM 源码、说明、许可证 / source, docs, license）、`EFI/OC/Kexts/XEPM.kext`。
 
 > 2026-11-23 曾误判为「EC 固件层无解」，已更正；旧文 [docs/cpu-power.md](docs/cpu-power.md) 已废弃。
 > The 2026-11-23 "EC firmware, unsolvable" conclusion was wrong and is corrected here.

@@ -1,4 +1,11 @@
 #!/bin/bash
+# HISTORICAL / 历史脚本 (2026-12-22).
+# 当前 EFI 已禁用 SSDT-ECRW/PERF 与 CPUFriend：重新运行本脚本会把它们加回，
+# 可能恢复 Deep Idle 唤醒挂死与空闲大核锁 3.8 GHz。当前方案见 tools/xepm/ 与
+# docs/cpu-power-limit.md。
+# Current EFI has SSDT-ECRW/PERF and CPUFriend disabled. Running this script again
+# re-adds them and may bring back the Deep Idle wake hang and the idle P-core pin.
+# See tools/xepm/ and docs/cpu-power-limit.md for the current setup.
 # Install the CPU power-limit / turbo-cap fix (ThinkBook 14+ 2022, i5-12500H).
 # Run with sudo from this directory.
 set -e
